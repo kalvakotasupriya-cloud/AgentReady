@@ -2,6 +2,7 @@ export type CatalogVariant = {
   name: string;
   value: string;
   available: boolean;
+  stock: number;
 };
 
 export type CatalogProduct = {
@@ -38,6 +39,7 @@ const supportedColumns = new Set([
   "variantname",
   "variantvalue",
   "variantavailable",
+  "variantstock",
 ]);
 
 function parseCsv(content: string): string[][] {
@@ -168,12 +170,15 @@ export function validateCatalogCsv(content: string): CatalogValidationResult {
     const variantName = nullableValue(valueFor("variantname"));
     const variantValue = nullableValue(valueFor("variantvalue"));
     const variantAvailable = valueFor("variantavailable")?.toLocaleLowerCase();
+    const variantStock = valueFor("variantstock");
     if (Boolean(variantName) !== Boolean(variantValue)) {
       rowErrors.push(`Row ${row}: provide both variantName and variantValue, or leave both blank.`);
     }
     if (variantAvailable && !["true", "false", "yes", "no", "1", "0"].includes(variantAvailable)) {
       rowErrors.push(`Row ${row}: variantAvailable must be true or false.`);
     }
+    if (variantName && !variantStock) rowErrors.push(`Row ${row}: variantStock is required when a variant is provided.`);
+    if (variantStock && (!/^\d+$/.test(variantStock) || !Number.isSafeInteger(Number(variantStock)))) rowErrors.push(`Row ${row}: variantStock must be a whole number of zero or more.`);
 
     if (rowErrors.length > 0 || !name || !price || !currency || !stock) {
       errors.push(...rowErrors.map((message) => ({ row, message })));
@@ -196,7 +201,7 @@ export function validateCatalogCsv(content: string): CatalogValidationResult {
       groups.set(key, {
         ...product,
         variants: variantName && variantValue
-          ? [{ name: variantName, value: variantValue, available: !["false", "no", "0"].includes(variantAvailable ?? "true") }]
+          ? [{ name: variantName, value: variantValue, available: !["false", "no", "0"].includes(variantAvailable ?? "true"), stock: Number(variantStock) }]
           : [],
         rowNumbers: [row],
         hasProductOnlyRow: !variantName,
@@ -229,6 +234,7 @@ export function validateCatalogCsv(content: string): CatalogValidationResult {
       name: variantName,
       value: variantValue,
       available: !["false", "no", "0"].includes(variantAvailable ?? "true"),
+      stock: Number(variantStock),
     });
   });
 

@@ -108,6 +108,7 @@ model ProductVariant {
   name      String   @db.VarChar(100)
   value     String   @db.VarChar(255)
   available Boolean  @default(true)
+  stock     Int      @default(0)
   createdAt DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)

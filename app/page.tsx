@@ -1,5 +1,7 @@
 import { CatalogUploader } from "@/app/components/catalog-uploader";
 import { AgentReadiness } from "@/app/components/agent-readiness";
+import { MerchantPolicies } from "@/app/components/merchant-policies";
+import { PaymentAuditTrail } from "@/app/components/payment-audit-trail";
 import { runCatalogAudit } from "@/app/actions/audit";
 import { createDemoMerchant } from "@/app/actions/catalog";
 import { getPrisma } from "@/lib/prisma";
@@ -33,7 +35,19 @@ async function getDashboardData(merchantId?: string) {
       })
     : null;
 
-  return { merchants, selectedMerchant, products, latestAudit };
+  const policies = selectedMerchant
+    ? await prisma.merchantPolicy.findMany({ where: { merchantId: selectedMerchant.id }, orderBy: { updatedAt: "desc" } })
+    : [];
+  const recentPaymentEvents = selectedMerchant
+    ? await prisma.auditEvent.findMany({
+        where: { merchantId: selectedMerchant.id, eventType: { in: ["PURCHASE_REVIEW_CREATED", "CUSTOMER_APPROVED_PURCHASE", "RAZORPAY_ORDER_CREATED", "RAZORPAY_ORDER_FAILED", "PAYMENT_VERIFIED", "PAYMENT_CANCELLED", "RAZORPAY_SIGNATURE_FAILED"] } },
+        include: { transaction: { select: { id: true, status: true, razorpayPaymentId: true } } },
+        orderBy: { createdAt: "desc" },
+        take: 12,
+      })
+    : [];
+
+  return { merchants, selectedMerchant, products, latestAudit, policies, recentPaymentEvents };
 }
 
 export default async function Home({ searchParams }: HomeProps) {
@@ -113,7 +127,12 @@ export default async function Home({ searchParams }: HomeProps) {
                   <table className="w-full min-w-[680px] text-left text-sm">
                     <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr><th className="px-5 py-3 font-semibold">Product</th><th className="px-5 py-3 font-semibold">Category</th><th className="px-5 py-3 font-semibold">Price</th><th className="px-5 py-3 font-semibold">Stock</th><th className="px-5 py-3 font-semibold">Variants</th></tr></thead>
                     <tbody className="divide-y divide-slate-100">
-                      {dashboard.products.map((product) => <tr key={product.id} className="align-top"><td className="px-5 py-4"><p className="font-semibold text-slate-900">{product.name}</p><p className="mt-1 max-w-xs text-slate-500">{product.brand ?? "No brand"}</p></td><td className="px-5 py-4 text-slate-600">{product.category ?? "—"}</td><td className="px-5 py-4 font-medium">{product.currency} {product.price.toFixed(2)}</td><td className="px-5 py-4 text-slate-600">{product.stock}</td><td className="px-5 py-4 text-slate-600">{product.variants.length ? product.variants.map((variant) => `${variant.name}: ${variant.value}`).join(", ") : "—"}</td></tr>)}
+                      {dashboard.products.map((product) => {
+                        const hasVariants = product.variants.length > 0;
+                        const totalVariantStock = product.variants.reduce((total, variant) => total + variant.stock, 0);
+
+                        return <tr key={product.id} className="align-top"><td className="px-5 py-4"><p className="font-semibold text-slate-900">{product.name}</p><p className="mt-1 max-w-xs text-slate-500">{product.brand ?? "No brand"}</p></td><td className="px-5 py-4 text-slate-600">{product.category ?? "—"}</td><td className="px-5 py-4 font-medium">{product.currency} {product.price.toFixed(2)}</td><td className="px-5 py-4 text-slate-600">{hasVariants ? `${totalVariantStock} total` : product.stock}</td><td className="px-5 py-4 text-slate-600">{hasVariants ? <ul className="space-y-1">{product.variants.map((variant) => <li key={variant.id}>{variant.name} {variant.value} — {variant.available && variant.stock > 0 ? `${variant.stock} available` : "Out of stock"}</li>)}</ul> : "—"}</td></tr>;
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -121,9 +140,11 @@ export default async function Home({ searchParams }: HomeProps) {
             </section>
           </div>
           {dashboard?.selectedMerchant && <div>
+            <div className="mt-6"><MerchantPolicies merchantId={dashboard.selectedMerchant.id} merchantName={dashboard.selectedMerchant.name} savedPolicies={dashboard.policies} /></div>
             {auditError && <p className="mt-6 rounded-md bg-rose-50 p-3 text-sm text-rose-800">{auditError}</p>}
-            <form action={runCatalogAudit} className="mt-6 flex justify-end"><input type="hidden" name="merchantId" value={dashboard.selectedMerchant.id} /><button className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">Run audit</button></form>
-            <AgentReadiness audit={dashboard.latestAudit} />
+            <form action={runCatalogAudit} className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-slate-600">4. Run the audit after changing catalog data or policies.</p><div><input type="hidden" name="merchantId" value={dashboard.selectedMerchant.id} /><button className="rounded-lg bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">Run readiness audit</button></div></form>
+            <AgentReadiness audit={dashboard.latestAudit} merchantId={dashboard.selectedMerchant.id} />
+            <PaymentAuditTrail events={dashboard.recentPaymentEvents} />
           </div>}
           </>
         )}

@@ -35,7 +35,7 @@ type ProductLike = {
   name?: string | null;
   category?: string | null;
   description?: string | null;
-  variants?: { name?: string | null; value?: string | null; available?: boolean }[];
+  variants?: { name?: string | null; value?: string | null; available?: boolean; stock?: number }[];
   price: number | string | { toString(): string };
   stock: number;
 };
@@ -100,14 +100,14 @@ export function scoreProductRelevance(intent: BuyerIntent, product: ProductLike)
   if (intent.minPrice !== undefined && price >= intent.minPrice) score += 10;
   if (intent.minPrice !== undefined && price > intent.minPrice) score += 5;
 
-  if (product.stock > 0) score += 5;
+  if (product.stock > 0 || (product.variants ?? []).some((variant) => variant.available && (variant.stock ?? 0) > 0)) score += 5;
 
   return { score, relevant };
 }
 
 export async function findRecommendations(merchantId: string, intent: BuyerIntent): Promise<BuyerResult> {
   const prisma = getPrisma();
-  const where: Prisma.ProductWhereInput = { merchantId, stock: { gt: 0 } };
+  const where: Prisma.ProductWhereInput = { merchantId, OR: [{ stock: { gt: 0 } }, { variants: { some: { available: true, stock: { gt: 0 } } } }] };
 
   if (intent.maxPrice !== undefined) {
     if (intent.maxPrice === 0) {
@@ -127,7 +127,7 @@ export async function findRecommendations(merchantId: string, intent: BuyerInten
   const relevant = candidates
     .map((product) => ({ product, ...scoreProductRelevance(intent, product) }))
     .filter(({ product, relevant }) => {
-      if (!product.stock || product.stock <= 0) return false;
+      if (product.stock <= 0 && !product.variants.some((variant) => variant.available && variant.stock > 0)) return false;
       const price = Number(product.price);
       if (price <= 0) return false;
       if (intent.maxPrice !== undefined && price > intent.maxPrice) return false;
@@ -141,6 +141,7 @@ export async function findRecommendations(merchantId: string, intent: BuyerInten
       name: variant.name,
       value: variant.value,
       available: variant.available,
+      stock: variant.stock,
     }));
     const reasons: string[] = [];
     if (intent.category) {
@@ -164,7 +165,7 @@ export async function findRecommendations(merchantId: string, intent: BuyerInten
       category: product.category,
       price: product.price.toString(),
       currency: product.currency,
-      stock: product.stock,
+      stock: product.variants.length ? 0 : product.stock,
       variants,
       explanation,
     };

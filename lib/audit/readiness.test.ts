@@ -3,7 +3,7 @@ import test from "node:test";
 import { analyzeSemantics, parseSemanticAnalysis } from "./semantic.ts";
 import { evaluateCatalog, type AuditablePolicy, type AuditableProduct } from "./readiness.ts";
 
-const product: AuditableProduct = { id: "p1", name: "Sage Green Yoga Mat", description: "Non-slip natural-rubber yoga mat for everyday home practice.", category: "Fitness", brand: "Flexnest", price: 1499, currency: "INR", stock: 12, variants: [{ name: "Length", value: "183cm", available: true }] };
+const product: AuditableProduct = { id: "p1", name: "Sage Green Yoga Mat", description: "Non-slip natural-rubber yoga mat for everyday home practice.", category: "Fitness", brand: "Flexnest", price: 1499, currency: "INR", stock: 12, variants: [{ name: "Length", value: "183cm", available: true, stock: 12 }] };
 const policies: AuditablePolicy[] = [
   { type: "SHIPPING", content: "Delivery across India in 3 to 5 business days. Charges shown at checkout." },
   { type: "RETURN", content: "Unused products in original condition are eligible for return within 7 days. Refunds follow approved cancellations." },
@@ -26,7 +26,7 @@ test("missing stock creates a transaction readiness issue", () => {
 });
 
 test("incomplete variants reduce transaction and interpretability scores", () => {
-  const report = evaluateCatalog([{ ...product, variants: [{ name: null, value: "Blue", available: null }] }], policies);
+  const report = evaluateCatalog([{ ...product, variants: [{ name: null, value: "Blue", available: null, stock: null }] }], policies);
   assert.ok(report.categories.find((category) => category.category === "TRANSACTION_READINESS")!.score < 20);
   assert.ok(report.categories.find((category) => category.category === "AI_INTERPRETABILITY")!.score < 20);
 });

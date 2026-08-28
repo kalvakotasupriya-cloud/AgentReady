@@ -27,7 +27,7 @@ export async function runCatalogAudit(formData: FormData) {
     price: Number(product.price),
     currency: product.currency,
     stock: product.stock,
-    variants: product.variants.map((variant) => ({ name: variant.name, value: variant.value, available: variant.available })),
+    variants: product.variants.map((variant) => ({ name: variant.name, value: variant.value, available: variant.available, stock: variant.stock })),
   }));
   const policies: AuditablePolicy[] = merchant.policies.map((policy) => ({ type: policy.type, content: policy.content }));
   const report = evaluateCatalog(products, policies);

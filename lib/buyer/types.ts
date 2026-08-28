@@ -17,7 +17,7 @@ export type BuyerRecommendation = {
   price: string; // decimal as string
   currency: string;
   stock: number;
-  variants: { name: string; value: string; available: boolean }[];
+  variants: { name: string; value: string; available: boolean; stock: number }[];
   explanation: string;
 };
 

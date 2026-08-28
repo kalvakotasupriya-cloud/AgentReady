@@ -1,19 +1,19 @@
-name,description,category,brand,price,currency,stock,variantName,variantValue,variantAvailable
-Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,42,Size,8,true
-Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,42,Size,9,true
-Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,42,Size,10,false
+name,description,category,brand,price,currency,stock,variantName,variantValue,variantAvailable,variantStock
+Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,0,Size,8,true,42
+Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,0,Size,9,true,30
+Trailblazer Running Shoes,"Breathable road-running shoes with responsive foam cushioning.",Footwear,Campus,4999,INR,0,Size,10,false,0
 Everyday Canvas Tote,"A durable cotton tote with an inside pocket.",Bags,Fabindia,899,INR,75,,,
-Ceramic Pour-Over Set,"Hand-finished ceramic dripper and two matching cups.",Kitchen,Clay Craft India,2199,INR,18,Color,Cream,true
-Ceramic Pour-Over Set,"Hand-finished ceramic dripper and two matching cups.",Kitchen,Clay Craft India,2199,INR,18,Color,Slate,true
-Merino Crew Socks,"Soft temperature-regulating merino wool socks.",Apparel,Bombay Sock Co,599,INR,120,Size,M,true
-Merino Crew Socks,"Soft temperature-regulating merino wool socks.",Apparel,Bombay Sock Co,599,INR,120,Size,L,true
+Ceramic Pour-Over Set,"Hand-finished ceramic dripper and two matching cups.",Kitchen,Clay Craft India,2199,INR,0,Color,Cream,true,12
+Ceramic Pour-Over Set,"Hand-finished ceramic dripper and two matching cups.",Kitchen,Clay Craft India,2199,INR,0,Color,Slate,true,6
+Merino Crew Socks,"Soft temperature-regulating merino wool socks.",Apparel,Bombay Sock Co,599,INR,0,Size,M,true,72
+Merino Crew Socks,"Soft temperature-regulating merino wool socks.",Apparel,Bombay Sock Co,599,INR,0,Size,L,true,48
 Desk Grove Plant Stand,"Powder-coated steel stand for small indoor plants.",Home,Chumbak,1799,INR,31,,,
 Orbit Wireless Charger,"Qi2-compatible magnetic charger with USB-C cable.",Electronics,Ambrane,1999,INR,64,,,
 Softcover Weekly Planner,"Undated planner with weekly and monthly layouts.",Stationery,Factor Notes,449,INR,90,,,
-Coastal Linen Throw,"Lightweight washed-linen throw for sofas and beds.",Home,Jaipur Living,2999,INR,22,Color,Seafoam,true
-Coastal Linen Throw,"Lightweight washed-linen throw for sofas and beds.",Home,Jaipur Living,2999,INR,22,Color,Sand,true
-Everyday Water Bottle,"Insulated stainless-steel bottle with leakproof cap.",Outdoors,MILTON,799,INR,56,Size,750ml,true
-Everyday Water Bottle,"Insulated stainless-steel bottle with leakproof cap.",Outdoors,MILTON,799,INR,56,Size,1L,true
+Coastal Linen Throw,"Lightweight washed-linen throw for sofas and beds.",Home,Jaipur Living,2999,INR,0,Color,Seafoam,true,14
+Coastal Linen Throw,"Lightweight washed-linen throw for sofas and beds.",Home,Jaipur Living,2999,INR,0,Color,Sand,true,8
+Everyday Water Bottle,"Insulated stainless-steel bottle with leakproof cap.",Outdoors,MILTON,799,INR,0,Size,750ml,true,36
+Everyday Water Bottle,"Insulated stainless-steel bottle with leakproof cap.",Outdoors,MILTON,799,INR,0,Size,1L,true,20
 Focus Desk Lamp,"Dimmable LED task lamp with warm and cool light modes.",Home,Wipro,2499,INR,37,,,
 Pocket Travel Umbrella,"Compact wind-resistant umbrella with automatic open.",Travel,Wildcraft,699,INR,83,,,
 Sage Green Yoga Mat,"Non-slip 5 mm yoga mat made with natural rubber.",Fitness,Flexnest,1499,INR,29,,,

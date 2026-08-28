@@ -35,7 +35,7 @@ export function CatalogUploader({ merchantId }: { merchantId: string }) {
       <input type="hidden" name="merchantId" value={merchantId} />
       <label className="block rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
         <span className="block text-sm font-semibold text-slate-800">CSV catalog</span>
-        <span className="mt-1 block text-sm text-slate-500">Required: name, price, currency, stock. Optional: description, category, brand, variantName, variantValue, variantAvailable.</span>
+        <span className="mt-1 block text-sm text-slate-500">Required: name, price, currency, stock. Optional: description, category, brand, variantName, variantValue, variantAvailable, variantStock. Products with variants need a variantStock value for each variant.</span>
         <input name="catalog" type="file" accept=".csv,text/csv" className="mt-4 block w-full text-sm text-slate-600 file:mr-4 file:rounded-md file:border-0 file:bg-sky-100 file:px-3 file:py-2 file:font-medium file:text-sky-800 hover:file:bg-sky-200" />
       </label>
 
